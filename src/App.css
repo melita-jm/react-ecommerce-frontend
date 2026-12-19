@@ -1,4 +1,24 @@
-*{
+/* Global CSS reset */
+* {
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
+}
+
+/* Responsive main layout */
+html,
+body,
+#root {
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* Prevent images from exceeding their containers */
+img {
+    max-width: 100%;
+}
+
+/* Prevent long text from overflowing */
+p {
+    overflow-wrap: break-word;
 }

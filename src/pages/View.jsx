@@ -5,125 +5,316 @@ import CardContent from '@mui/material/CardContent';
 import CardMedia from '@mui/material/CardMedia';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { useParams } from 'react-router-dom';
-import { useEffect,useState } from 'react';
-import { Link,useNavigate  } from 'react-router-dom';
+import Box from '@mui/material/Box';
 
+import { useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 
 function View() {
-  const {id}=useParams();
-  console.log("useparam id",id) 
-  
-  const[singleProduct,setSingleProduct]=useState("")  //state var n fnc
-  const [user_id,setUser_id] = useState("")
-  const [qty,setQty] = useState(1)
 
-  const nav=useNavigate();
-  
+  const { id } = useParams();
 
-  
-  useEffect(()=>{
-    const data= JSON.parse(localStorage.getItem("product"))
-    console.log("data working in view page",data)
-    const single=data.filter((item)=>{
-     return item.p_id==id;
-    })
-    console.log("single view",single)
-    setSingleProduct(...single) 
- },[]);
- console.log("single product",singleProduct)
+  const [singleProduct, setSingleProduct] = useState(null);
+  const [qty] = useState(1);
 
+  const nav = useNavigate();
 
- useEffect(()=>{
-  const session_id = JSON.parse(localStorage.getItem("session"))
-  const user_Sid = session_id[0]?.user_id; 
-   console.log("retrived userid in shop",user_Sid)
-   setUser_id(user_Sid)
-}, [])
+  // Retrieve product details
+  useEffect(() => {
 
-let initialvalue;
-if(localStorage.getItem("myCart")===null){
-  initialvalue=[]
-}else{
-  initialvalue=JSON.parse(localStorage.getItem("myCart"))
-}
-console.log("mycart initialvalue",initialvalue)
+    const data = JSON.parse(
+      localStorage.getItem("product")
+    ) || [];
 
-const [cart,setCart]=useState(initialvalue)
-console.log(cart)
-console.log("working.. cart",cart)
+    const single = data.find(
+      (item) => String(item.p_id) === String(id)
+    );
 
+    setSingleProduct(single || null);
 
+  }, [id]);
 
- const handleAddtoCart = async(p_id,unitPrice) => {
-  
-  const existingItemIndex = cart.findIndex(item => item.p_id === p_id);
-  
-  if (existingItemIndex !== -1) {
-    // if item is there in cart, update its quantity
-    const updatedCart = [...cart];
-    updatedCart[existingItemIndex].qty += qty;    //qty+1
-    updatedCart[existingItemIndex].price = updatedCart[existingItemIndex].qty * unitPrice; 
+  // Retrieve logged-in user ID
+  const session_id = JSON.parse(
+    localStorage.getItem("session")
+  );
+
+  const user_id = session_id?.[0]?.user_id;
+
+  // Retrieve existing cart
+  const [cart, setCart] = useState(() => {
+    return JSON.parse(localStorage.getItem("myCart")) || [];
+  });
+
+  // Add to Cart functionality
+  const handleAddtoCart = (p_id, unitPrice) => {
+
+    const existingItemIndex = cart.findIndex(
+      item => item.p_id === p_id
+    );
+
+    let updatedCart;
+
+    if (existingItemIndex !== -1) {
+
+      // Update quantity if product already exists
+      updatedCart = cart.map((item, index) => {
+
+        if (index === existingItemIndex) {
+
+          const updatedQty = item.qty + qty;
+
+          return {
+            ...item,
+            qty: updatedQty,
+            price: updatedQty * unitPrice
+          };
+        }
+
+        return item;
+      });
+
+    } else {
+
+      // Generate unique cart ID
+      const cart_id = cart.length > 0
+        ? Math.max(...cart.map(item => item.cart_id)) + 1
+        : 111;
+
+      const new_products = {
+        cart_id: cart_id,
+        user_id: user_id,
+        p_id: p_id,
+        price: unitPrice * qty,
+        qty: qty
+      };
+
+      updatedCart = [...cart, new_products];
+    }
+
+    // Save updated cart before navigation
     setCart(updatedCart);
-    localStorage.setItem("myCart", JSON.stringify(updatedCart));
-  } else{
 
-  var cart_id = 111;   //initialize the new id
-  cart_id = cart.length> 0 ? cart[cart.length - 1]["cart_id"] + 1 : cart_id;
-  console.log("New cart ID:", cart_id); 
-  
+    localStorage.setItem(
+      "myCart",
+      JSON.stringify(updatedCart)
+    );
 
-  const new_products = {                              //4.merge all state variable inside the new_data
-    cart_id:cart_id,            
-    user_id:user_id,
-    p_id:p_id,
-    price:unitPrice*qty,
-    qty:qty
- 
-  } 
-  console.log("new product",new_products)
+    alert("Added to Cart successfully");
 
-  setCart([...cart,new_products]);
-
- await localStorage.setItem("myCart",JSON.stringify(cart))
-console.log("new cart",cart) 
-};
-
-alert("Added to  Cart successfully")
-nav("/cart")
-};
-console.log("after adding to cart",cart)
-
-useEffect(()=>{
-  localStorage.setItem("myCart", JSON.stringify(cart))               // 7. use Effect 
-},[cart])
+    nav("/cart");
+  };
 
   return (
-    <div style={{ display: "flex", justifyContent: "center" }}> 
-      <Card sx={{ maxWidth: 345,margin:"100px" }} >
-      <CardMedia
-        sx={{ height: 200 }}
-        component="img"
-        image={singleProduct.imgSrc}
-      />
-      <CardContent>
-        <Typography gutterBottom variant="h5" component="div">
-        {singleProduct.label}
-        </Typography>
-        <Typography variant="h6" color="text.secondary">
-         ₹{singleProduct.unitPrice}
-        </Typography>
-      </CardContent>
-      <CardActions>
-      <Button variant="outlined" size="small" onClick={() => handleAddtoCart(singleProduct.p_id,singleProduct.unitPrice)}>Add to Cart
-        </Button>
-        <Button variant="outlined" size="small">
-        <Link style={{textDecoration:"none"}} to={"/shop"}> Shop More</Link>
-        </Button>
-      </CardActions>
-    </Card>
-    </div>
-  )
+
+    // Responsive main container
+    <Box
+      sx={{
+        flex: 1,
+        width: "100%",
+        boxSizing: "border-box",
+
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+
+        padding: {
+          xs: "25px 15px",
+          sm: "50px 25px",
+          md: "100px 30px"
+        }
+      }}
+    >
+
+      {singleProduct ? (
+
+        <Card
+          sx={{
+            width: "100%",
+            maxWidth: "345px",
+            minWidth: 0,
+            boxSizing: "border-box",
+
+            display: "flex",
+            flexDirection: "column"
+          }}
+        >
+
+          {/* Responsive product image */}
+          <CardMedia
+            component="img"
+            image={singleProduct.imgSrc}
+            alt={singleProduct.label}
+
+            sx={{
+              width: "100%",
+
+              height: {
+                xs: "180px",
+                sm: "190px",
+                md: "200px"
+              },
+
+              objectFit: "cover"
+            }}
+          />
+
+          {/* Responsive product details */}
+          <CardContent
+            sx={{
+              padding: {
+                xs: "12px",
+                sm: "16px",
+                md: "16px"
+              }
+            }}
+          >
+
+            {/* Product name */}
+            <Typography
+              gutterBottom
+              variant="h5"
+              component="div"
+
+              sx={{
+                fontSize: {
+                  xs: "20px",
+                  sm: "22px",
+                  md: "24px"
+                },
+
+                overflowWrap: "break-word"
+              }}
+            >
+              {singleProduct.label}
+            </Typography>
+
+            {/* Product price */}
+            <Typography
+              variant="h6"
+              color="text.secondary"
+
+              sx={{
+                fontSize: {
+                  xs: "17px",
+                  sm: "18px",
+                  md: "20px"
+                }
+              }}
+            >
+              ₹{singleProduct.unitPrice}
+            </Typography>
+
+          </CardContent>
+
+          {/* Responsive action buttons */}
+          <CardActions
+            disableSpacing
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+
+              gap: "8px",
+
+              padding: {
+                xs: "10px",
+                sm: "12px",
+                md: "8px"
+              }
+            }}
+          >
+
+            <Button
+              variant="outlined"
+              size="small"
+
+              onClick={() =>
+                handleAddtoCart(
+                  singleProduct.p_id,
+                  singleProduct.unitPrice
+                )
+              }
+
+              sx={{
+                fontSize: {
+                  xs: "12px",
+                  sm: "13px"
+                },
+
+                flex: {
+                  xs: 1,
+                  sm: "0 1 auto"
+                },
+
+                whiteSpace: "nowrap"
+              }}
+            >
+              Add to Cart
+            </Button>
+
+            <Button
+              variant="outlined"
+              size="small"
+              component={Link}
+              to="/shop"
+
+              sx={{
+                textDecoration: "none",
+
+                fontSize: {
+                  xs: "12px",
+                  sm: "13px"
+                },
+
+                flex: {
+                  xs: 1,
+                  sm: "0 1 auto"
+                },
+
+                whiteSpace: "nowrap"
+              }}
+            >
+              Shop More
+            </Button>
+
+          </CardActions>
+
+        </Card>
+
+      ) : (
+
+        // Display message if product is unavailable
+        <Box
+          sx={{
+            textAlign: "center",
+            padding: "20px"
+          }}
+        >
+
+          <Typography
+            variant="h6"
+            sx={{
+              marginBottom: "20px"
+            }}
+          >
+            Product not found
+          </Typography>
+
+          <Button
+            variant="outlined"
+            component={Link}
+            to="/shop"
+          >
+            Go To Shop
+          </Button>
+
+        </Box>
+
+      )}
+
+    </Box>
+  );
 }
 
-export default View
+export default View;

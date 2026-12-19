@@ -8,7 +8,6 @@ import { autoPlay } from "react-swipeable-views-utils";
 import { Divider } from "@mui/material";
 import PetsIcon from '@mui/icons-material/Pets';
 
-
 const AutoPlaySwipeableViews = autoPlay(SwipeableViews);
 
 const images = [
@@ -35,82 +34,276 @@ const images = [
 ];
 
 function Home() {
+
   const theme = useTheme();
   const [activeStep, setActiveStep] = React.useState(0);
-  const maxSteps = images.length;
-
-  const handleNext = () => {
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
-  };
-
-  const handleBack = () => {
-    setActiveStep((prevActiveStep) => prevActiveStep - 1);
-  };
 
   const handleStepChange = (step) => {
     setActiveStep(step);
   };
+
   return (
-    <div>
-      <div sx={{ maxWidth: 1520, flexGrow: 1, position: "relative" }}>
+
+    // Responsive main container
+    <Box
+      sx={{
+        position: "relative",
+        width: "100%",
+        overflow: "hidden",
+        boxSizing: "border-box"
+      }}
+    >
+
+      {/* Responsive image slideshow */}
+      <Box
+        sx={{
+          width: "100%"
+        }}
+      >
+
         <AutoPlaySwipeableViews
           axis={theme.direction === "rtl" ? "x-reverse" : "x"}
           index={activeStep}
           onChangeIndex={handleStepChange}
           enableMouseEvents
         >
+
           {images.map((step, index) => (
+
             <div key={step.label}>
+
               {Math.abs(activeStep - index) <= 2 ? (
+
                 <Box
                   component="img"
                   sx={{
-                    height: 650,
+                    height: {
+                      xs: "calc(100vh - 56px)",
+                      sm: "calc(100vh - 64px)",
+                      md: "calc(100vh - 64px)"
+                    },
+
+                    // Better viewport support on mobile browsers
+                    "@supports (height: 100svh)": {
+                      height: {
+                        xs: "calc(100svh - 56px)",
+                        sm: "calc(100svh - 64px)",
+                        md: "calc(100svh - 64px)"
+                      }
+                    },
+
+                    minHeight: {
+                      xs: "350px",
+                      sm: "400px",
+                      md: "400px"
+                    },
+
                     display: "block",
-                    maxWidth: 1520,
                     overflow: "hidden",
                     width: "100%",
+                    objectFit: "fill"
                   }}
                   src={step.imgPath}
                   alt={step.label}
                 />
+
               ) : null}
+
             </div>
+
           ))}
+
         </AutoPlaySwipeableViews>
-      </div>
-      <div
-        style={{
+
+      </Box>
+
+      {/* Responsive text positioning */}
+      <Box
+        sx={{
           position: "absolute",
-          top: 210,
-          left: 1220,
+
+          top: {
+            xs: "18%",
+            sm: "20%",
+            md: "22%"
+          },
+
+          right: {
+            xs: "5%",
+            sm: "6%",
+            md: "8%"
+          },
+
+          maxWidth: {
+            xs: "90%",
+            sm: "85%",
+            md: "80%"
+          },
+
           zIndex: 1,
           display: "flex",
-          flexDirection: "column",
+          flexDirection: "column"
         }}
       >
-        <div style={{ fontSize: "33px", fontFamily: 'Comic Sans MS' ,letterSpacing: '2px'}}>
-          <span style={{ color: "blue" }}>Paw</span>
-          <span style={{ color: "white" }}>Palace</span>
-        </div>
-        <Divider sx={{ color: "blue", height: "10px" }}></Divider>
-        <div style={{ fontSize: "20px", color: "white", marginTop: "10px" }}>
-          Everything <PetsIcon sx={{marginLeft:0.9, color:'blue'}}  />
-        </div>
-        <div style={{ fontSize: "22px", marginTop: "5px", color: "blue" }}>
+
+        {/* Responsive PawPalace heading */}
+        <Box
+          sx={{
+            fontSize: {
+              xs: "32px",
+              sm: "45px",
+              md: "60px"
+            },
+
+            fontFamily: "'Comic Sans MS', cursive",
+
+            letterSpacing: {
+              xs: "1px",
+              sm: "1.5px",
+              md: "2px"
+            },
+
+            overflowWrap: "break-word"
+          }}
+        >
+
+          <span style={{ color: "blue" }}>
+            Paw
+          </span>
+
+          <span style={{ color: "white" }}>
+            Palace
+          </span>
+
+        </Box>
+
+        <Divider
+          sx={{
+            color: "blue",
+            height: {
+              xs: "5px",
+              sm: "8px",
+              md: "10px"
+            }
+          }}
+        />
+
+        {/* Responsive Everything text and paw icon */}
+        <Box
+          sx={{
+            fontSize: {
+              xs: "20px",
+              sm: "26px",
+              md: "32px"
+            },
+
+            color: "white",
+
+            marginTop: {
+              xs: "10px",
+              sm: "12px",
+              md: "15px"
+            },
+
+            display: "flex",
+            alignItems: "center"
+          }}
+        >
+
+          Everything
+
+          <PetsIcon
+            sx={{
+              marginLeft: {
+                xs: 1,
+                sm: 1.5,
+                md: 1.5
+              },
+
+              color: "blue",
+
+              fontSize: {
+                xs: "20px",
+                sm: "26px",
+                md: "32px"
+              }
+            }}
+          />
+
+        </Box>
+
+        {/* Responsive Your Pet Needs text */}
+        <Box
+          sx={{
+            fontSize: {
+              xs: "22px",
+              sm: "30px",
+              md: "36px"
+            },
+
+            marginTop: "5px",
+            color: "blue"
+          }}
+        >
+
           Your Pet Needs
-        </div>
+
+        </Box>
+
+        {/* Responsive Shop Now button */}
         <Button
           variant="outlined"
-          size="small"
-          sx={{ marginTop: "10px", width: "150px" }}
+          size="large"
+          component={Link}
+          to="/register"
+
+          sx={{
+            marginTop: {
+              xs: "15px",
+              sm: "18px",
+              md: "20px"
+            },
+
+            width: {
+              xs: "150px",
+              sm: "200px",
+              md: "240px"
+            },
+
+            maxWidth: "100%",
+
+            fontSize: {
+              xs: "14px",
+              sm: "16px",
+              md: "18px"
+            },
+
+            fontWeight: "bold",
+
+            padding: {
+              xs: "8px",
+              sm: "9px",
+              md: "10px"
+            },
+
+            borderColor: "white",
+            color: "white",
+            textDecoration: "none",
+
+            "&:hover": {
+              borderColor: "white",
+              backgroundColor: "rgba(255, 255, 255, 0.43)"
+            }
+          }}
         >
-          <Link style={{ textDecoration: "none" }} to={"/register"}>
-            Shop Now
-          </Link>
+
+          Shop Now
+
         </Button>
-      </div>
-    </div>
+
+      </Box>
+
+    </Box>
   );
 }
 
